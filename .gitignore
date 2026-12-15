@@ -21,3 +21,7 @@ rag/.idea/
 # Common
 .DS_Store
 *.log
+
+.idea/
+.vscode/
+frontend/package-lock.json
