@@ -1,8 +1,6 @@
 package com.curtaincall.backend.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,13 +12,21 @@ import java.time.LocalDateTime;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class CommentDTO {
+public class InquiryListDTO {
 
     private Long id;
 
-    @NotEmpty
-    @Size(max = 500)
+    private String title;
+
     private String content;
+
+    private String category;
+
+    private String authorUsername;
+
+    private String imageUrls;
+
+    private Long answerCount;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime regDate;

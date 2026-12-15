@@ -5,7 +5,7 @@ import Link from "next/link";
 import { request } from "@/lib/request";
 
 type Booking = { status: string; finalAmount: number; regDate: string; performanceTitle: string };
-type Post = { commentCount: number };
+type Inquiry = { answerCount: number };
 type User = { id: number };
 
 export default function AdminDashboardPage() {
@@ -15,8 +15,8 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     request<Booking[]>("/api/bookings/all", "GET").then(setBookings).catch(() => {});
-    request<{ dtoList: Post[] }>("/api/posts", "GET").then((res) => {
-      setUnanswered(res.dtoList.filter((p) => (p.commentCount ?? 0) === 0).length);
+    request<{ dtoList: Inquiry[] }>("/api/inquiries", "GET").then((res) => {
+      setUnanswered(res.dtoList.filter((p) => (p.answerCount ?? 0) === 0).length);
     }).catch(() => {});
     request<User[]>("/api/auth/users", "GET").then((list) => setMembers(list.length)).catch(() => {});
   }, []);

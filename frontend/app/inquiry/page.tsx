@@ -6,7 +6,7 @@ import Sidebar from "@/components/Sidebar";
 
 const categories = ["예매 문의", "공연 문의", "좌석 문의", "결제 문의", "환불/취소 문의", "기타 문의"];
 
-type Post = {
+type Inquiry = {
   id: number;
   title: string;
   category?: string;
@@ -14,12 +14,12 @@ type Post = {
   regDate?: string;
   content?: string;
   imageUrls?: string;
-  comments?: { id: number; content: string }[];
-  commentCount?: number;
+  answers?: { id: number; content: string }[];
+  answerCount?: number;
 };
 
 export default function InquiryPage() {
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [modal, setModal] = useState(false);
   const [done, setDone] = useState(false);
   const [category, setCategory] = useState(categories[0]);
@@ -28,7 +28,7 @@ export default function InquiryPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [openId, setOpenId] = useState<number | null>(null);
-  const [detail, setDetail] = useState<Post | null>(null);
+  const [detail, setDetail] = useState<Inquiry | null>(null);
   const [editId, setEditId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
@@ -38,13 +38,13 @@ export default function InquiryPage() {
 
   const loadPosts = () => {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
-    fetch("/api/posts")
+    fetch("/api/inquiries")
       .then((res) => res.json())
       .then((data) => {
         const list = Array.isArray(data) ? data : data.dtoList || data.content || [];
-        setPosts(list.filter((p: Post) => p.authorUsername === user.username));
+        setInquiries(list.filter((p: Inquiry) => p.authorUsername === user.username));
       })
-      .catch(() => setPosts([]));
+      .catch(() => setInquiries([]));
   };
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function InquiryPage() {
         imageUrls = urls.join(",");
       }
     }
-    const res = await fetch("/api/posts", {
+    const res = await fetch("/api/inquiries", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title, content, category, authorUsername: user.username, imageUrls }),
@@ -107,11 +107,11 @@ export default function InquiryPage() {
             문의하기
           </button>
         </div>
-        {posts.length === 0 ? (
+        {inquiries.length === 0 ? (
           <p className="mt-10 text-center text-sm text-slate-400">문의 내역이 없습니다.</p>
         ) : (
           <ul className="mt-10 space-y-3">
-            {posts.map((p) => (
+            {inquiries.map((p) => (
               <li key={p.id} className="rounded-2xl bg-slate-100 p-4">
                 <div className="flex items-center gap-2">
                   <button
@@ -121,23 +121,23 @@ export default function InquiryPage() {
                         return;
                       }
                       setOpenId(p.id);
-                      const data = await fetch(`/api/posts/${p.id}`).then((res) => res.json());
+                      const data = await fetch(`/api/inquiries/${p.id}`).then((res) => res.json());
                       setDetail(data);
                     }}
                     className="flex flex-1 items-center gap-2 rounded-xl bg-white px-4 py-3 text-left"
                   >
                     <span className="rounded-full border-2 border-[#FF6B00] bg-orange-100 px-2 py-1 text-xs font-bold">{p.category}</span>
                     <span className="flex-1 text-sm">{p.title}</span>
-                    {(p.commentCount ?? 0) > 0 && (
+                    {(p.answerCount ?? 0) > 0 && (
                       <span className="rounded-full bg-[#FF6B00] px-2 py-1 text-xs text-white">답변완료</span>
                     )}
                   </button>
                   <span className="shrink-0 font-bold text-xs text-slate-500">{p.regDate?.slice(0, 10)}</span>
-                  {(p.commentCount ?? 0) === 0 && (
+                  {(p.answerCount ?? 0) === 0 && (
                     <button
                       onClick={() => {
                         setOpenId(p.id);
-                        fetch(`/api/posts/${p.id}`)
+                        fetch(`/api/inquiries/${p.id}`)
                           .then((res) => res.json())
                           .then((data) => {
                             setDetail(data);
@@ -174,11 +174,11 @@ export default function InquiryPage() {
                         </div>
                       </div>
                     )}
-                    {detail.comments?.length ? (
+                    {detail.answers?.length ? (
                       <>
                         <p className="text-sm font-bold text-slate-500">관리자 답변</p>
                         <div className="rounded-2xl bg-white p-4 text-sm">
-                          {detail.comments.map((c) => (
+                          {detail.answers.map((c) => (
                             <p key={c.id}>{c.content}</p>
                           ))}
                         </div>
@@ -199,7 +199,7 @@ export default function InquiryPage() {
                 <button onClick={() => setDeleteId(null)} className="rounded-full bg-slate-100 px-6 py-2 text-sm font-bold">취소</button>
                 <button
                   onClick={async () => {
-                    await fetch(`/api/posts/${deleteId}`, { method: "DELETE" });
+                    await fetch(`/api/inquiries/${deleteId}`, { method: "DELETE" });
                     setDeleteId(null);
                     setOpenId(null);
                     loadPosts();
@@ -306,7 +306,7 @@ export default function InquiryPage() {
                         imageUrls = [...editImages, ...urls].join(",");
                       }
                     }
-                    await fetch(`/api/posts/${editId}`, {
+                    await fetch(`/api/inquiries/${editId}`, {
                       method: "PUT",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ title: editTitle, content: editContent, category: editCategory, authorUsername: detail?.authorUsername, imageUrls }),

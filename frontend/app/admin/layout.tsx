@@ -20,6 +20,7 @@ const MENUS = [
     href: "/admin/stats/sales",
     label: "통계 메뉴",
     children: [
+      { href: "/admin/stats/total", label: "전체 판매현황" },
       { href: "/admin/stats/sales", label: "상품별 판매현황" },
       { href: "/admin/stats/buyers", label: "상품별 예매자현황" },
     ],
@@ -73,6 +74,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
       {pathname.startsWith("/admin/stats") && (
         <div className="mt-4 flex justify-center gap-6 bg-white py-3 text-sm font-bold">
+          <Link href="/admin/stats/total" className={pathname === "/admin/stats/total" ? "text-[#FF6B00]" : "text-black"}>전체 판매현황</Link>
           <Link href="/admin/stats/sales" className={pathname === "/admin/stats/sales" ? "text-[#FF6B00]" : "text-black"}>상품별 판매현황</Link>
           <Link href="/admin/stats/buyers" className={pathname === "/admin/stats/buyers" ? "text-[#FF6B00]" : "text-black"}>상품별 예매자현황</Link>
         </div>

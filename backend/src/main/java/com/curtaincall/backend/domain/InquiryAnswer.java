@@ -4,23 +4,23 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "comment", indexes = {
-        @Index(name = "idx_comment_post_id", columnList = "post_id")
+@Table(name = "inquiry_answer", indexes = {
+        @Index(name = "idx_inquiry_answer_inquiry_id", columnList = "inquiry_id")
 })
 @Getter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString(exclude = "post")
-public class Comment extends BaseEntity {
+@ToString(exclude = "inquiry")
+public class InquiryAnswer extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "post_id")
-    private Post post;
+    @JoinColumn(name = "inquiry_id")
+    private Inquiry inquiry;
 
     @Column(nullable = false, length = 500)
     private String content;

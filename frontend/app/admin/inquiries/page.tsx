@@ -4,18 +4,18 @@ import { useEffect, useState } from "react";
 import { request } from "@/lib/request";
 import Sidebar from "@/components/Sidebar";
 
-type Comment = { id: number; content: string; authorUsername: string, regDate?: string };
-type Post = { id?: number; postId?: number; title: string; content: string; category: string; authorUsername: string; regDate: string; imageUrls?: string; commentCount?: number; comments?: Comment[] };
+type InquiryAnswer = { id: number; content: string; authorUsername: string, regDate?: string };
+type Inquiry = { id?: number; inquiryId?: number; title: string; content: string; category: string; authorUsername: string; regDate: string; imageUrls?: string; answerCount?: number; answers?: InquiryAnswer[] };
 
 export default function AdminInquiriesPage() {
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [tab, setTab] = useState<"waiting" | "done">("waiting");
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
   const [replies, setReplies] = useState<Record<number, string>>({});
   const [confirmId, setConfirmId] = useState<number | null>(null);
-  const [detailComments, setDetailComments] = useState<Record<number, Comment[]>>({});
+  const [detailAnswers, setDetailAnswers] = useState<Record<number, InquiryAnswer[]>>({});
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editText, setEditText] = useState("");
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -31,48 +31,48 @@ export default function AdminInquiriesPage() {
   const nameOf = (username: string) => users.find((u) => u.username === username)?.name ?? "";
 
   const loadPosts = async () => {
-    const data = await request<{ dtoList: Post[] }>("/api/posts", "GET");
-    setPosts(data.dtoList ?? []);
+    const data = await request<{ dtoList: Inquiry[] }>("/api/inquiries", "GET");
+    setInquiries(data.dtoList ?? []);
   };
 
-  useEffect(() => { loadPosts().catch(() => setPosts([])); }, []);
+  useEffect(() => { loadPosts().catch(() => setInquiries([])); }, []);
 
-  const waiting = posts.filter((p) => (p.commentCount ?? 0) === 0);
-  const done = posts.filter((p) => (p.commentCount ?? 0) > 0);
+  const waiting = inquiries.filter((p) => (p.answerCount ?? 0) === 0);
+  const done = inquiries.filter((p) => (p.answerCount ?? 0) > 0);
   const filtered = (tab === "waiting" ? waiting : done)
     .filter((p) => !category || p.category === category)
     .filter((p) => !keyword || p.title.includes(keyword) || p.authorUsername.includes(keyword))
     .sort((a, b) => (b.regDate ?? "").localeCompare(a.regDate ?? ""));
 
-  const handleReply = async (postId: number) => {
-    if (!replies[postId]?.trim()) return;
-    await request(`/api/posts/${postId}/comments`, "POST", { content: replies[postId], authorUsername: "admin" });
-    setReplies((prev) => ({ ...prev, [postId]: "" }));
+  const handleReply = async (inquiryId: number) => {
+    if (!replies[inquiryId]?.trim()) return;
+    await request(`/api/inquiries/${inquiryId}/answers`, "POST", { content: replies[inquiryId], authorUsername: "admin" });
+    setReplies((prev) => ({ ...prev, [inquiryId]: "" }));
     await loadPosts();
   };
 
   const toggleOpen = async (pid: number) => {
     if (openId === pid) { setOpenId(null); return; }
     setOpenId(pid);
-    const data = await request<{ comments: Comment[] }>(`/api/posts/${pid}`, "GET").catch(() => null);
-    if (data) setDetailComments((prev) => ({ ...prev, [pid]: data.comments ?? [] }));
+    const data = await request<{ answers: InquiryAnswer[] }>(`/api/inquiries/${pid}`, "GET").catch(() => null);
+    if (data) setDetailAnswers((prev) => ({ ...prev, [pid]: data.answers ?? [] }));
   };
 
-  const handleEditComment = async (commentId: number, pid: number) => {
+  const handleEditComment = async (answerId: number, pid: number) => {
     if (!editText.trim()) return;
-    await request(`/api/comments/${commentId}`, "PUT", { content: editText });
+    await request(`/api/answers/${answerId}`, "PUT", { content: editText });
     setEditingId(null);
-    const data = await request<{ comments: Comment[] }>(`/api/posts/${pid}`, "GET").catch(() => null);
-    if (data) setDetailComments((prev) => ({ ...prev, [pid]: data.comments ?? [] }));
+    const data = await request<{ answers: InquiryAnswer[] }>(`/api/inquiries/${pid}`, "GET").catch(() => null);
+    if (data) setDetailAnswers((prev) => ({ ...prev, [pid]: data.answers ?? [] }));
   };
 
-  const handleDeleteComment = async (commentId: number, pid: number) => {
-    await request(`/api/comments/${commentId}`, "DELETE");
+  const handleDeleteComment = async (answerId: number, pid: number) => {
+    await request(`/api/answers/${answerId}`, "DELETE");
     setDeleteId(null);
     setDeletePid(null);
     await loadPosts();
-    const data = await request<{ comments: Comment[] }>(`/api/posts/${pid}`, "GET").catch(() => null);
-    if (data) setDetailComments((prev) => ({ ...prev, [pid]: data.comments ?? [] }));
+    const data = await request<{ answers: InquiryAnswer[] }>(`/api/inquiries/${pid}`, "GET").catch(() => null);
+    if (data) setDetailAnswers((prev) => ({ ...prev, [pid]: data.answers ?? [] }));
   };
 
   return (
@@ -94,7 +94,7 @@ export default function AdminInquiriesPage() {
           <div className="ml-auto flex items-center gap-2">
           <select value={category} onChange={(e) => setCategory(e.target.value)} className="rounded-full border border-slate-300 px-3 py-2">
             <option value="">전체 카테고리</option>
-            {[...new Set(posts.map((p) => p.category))].map((c) => <option key={c} value={c}>{c}</option>)}
+            {[...new Set(inquiries.map((p) => p.category))].map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="제목, 작성자 검색" className="rounded-full border border-slate-300 px-4 py-2" />
           <button onClick={() => { setAppliedKeyword(keyword); setAppliedCategory(category); }} className="rounded-full bg-[#FF6B00] px-4 py-2 font-bold text-white">검색</button>
@@ -106,7 +106,7 @@ export default function AdminInquiriesPage() {
             <span>번호</span><span>카테고리</span><span>제목</span><span>작성자</span><span>작성일</span><span>상태</span>
           </div>
           {filtered.map((p) => {
-            const pid = p.postId ?? p.id!;
+            const pid = p.inquiryId ?? p.id!;
             return (
               <div key={pid}>
                 <button onClick={() => toggleOpen(pid)} className="grid w-full min-w-[900px] grid-cols-[60px_100px_1fr_140px_120px_100px] gap-3 border-b border-slate-200 px-2 py-3 text-left whitespace-nowrap hover:bg-orange-50">
@@ -115,7 +115,7 @@ export default function AdminInquiriesPage() {
                   <span>{p.title}{p.imageUrls ? " 🖼️" : ""}</span>
                   <span className="max-w-32 truncate">{p.authorUsername}</span>
                   <span>{p.regDate?.slice(0, 10)}</span>
-                  <span className={(p.commentCount ?? 0) > 0 ? "font-bold text-green-600" : "font-bold text-red-500"}>{(p.commentCount ?? 0) > 0 ? "답변 완료" : "답변 대기"}</span>
+                  <span className={(p.answerCount ?? 0) > 0 ? "font-bold text-green-600" : "font-bold text-red-500"}>{(p.answerCount ?? 0) > 0 ? "답변 완료" : "답변 대기"}</span>
                 </button>
 
                 {openId === pid && (
@@ -128,10 +128,10 @@ export default function AdminInquiriesPage() {
                         ))}
                       </div>
                     )}
-                    {(detailComments[pid]?.length ?? 0) > 0 && (
+                    {(detailAnswers[pid]?.length ?? 0) > 0 && (
                       <div className="rounded-2xl bg-white p-4">
                         <p className="mb-1 text-xs font-bold text-slate-500">관리자 답변</p>
-                        {detailComments[pid].map((c) => (
+                        {detailAnswers[pid].map((c) => (
                           <div key={c.id} className="flex items-center justify-between gap-2">
                             {editingId === c.id ? (
                               <input value={editText} onChange={(e) => setEditText(e.target.value)} className="flex-1 rounded-full border px-3 py-1 text-sm" />
@@ -153,7 +153,7 @@ export default function AdminInquiriesPage() {
                         ))}
                       </div>
                     )}
-                    {(p.commentCount ?? 0) === 0 && (
+                    {(p.answerCount ?? 0) === 0 && (
                       <div className="flex items-end gap-2">
                           <textarea value={replies[pid] ?? ""} onChange={(e) => setReplies((prev) => ({ ...prev, [pid]: e.target.value }))} placeholder="답변을 입력하세요" rows={4} className="flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm" />
                           <button onClick={() => setConfirmId(pid)} className="rounded-full bg-[#FF6B00] px-4 py-2 text-sm font-bold text-white">완료</button>

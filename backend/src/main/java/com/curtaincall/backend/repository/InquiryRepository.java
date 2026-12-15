@@ -1,7 +1,7 @@
 package com.curtaincall.backend.repository;
 
-import com.curtaincall.backend.domain.Post;
-import com.curtaincall.backend.dto.PostListDTO;
+import com.curtaincall.backend.domain.Inquiry;
+import com.curtaincall.backend.dto.InquiryListDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -11,22 +11,22 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
-public interface PostRepository extends JpaRepository<Post, Long> {
+public interface InquiryRepository extends JpaRepository<Inquiry, Long> {
 
-    @EntityGraph(attributePaths = { "comments" })
-    @Query("select p from Post p where p.id = :id")
-    Optional<Post> findByIdWithComments(@Param("id") Long id);
+    @EntityGraph(attributePaths = { "answers" })
+    @Query("select p from Inquiry p where p.id = :id")
+    Optional<Inquiry> findByIdWithAnswers(@Param("id") Long id);
 
     @Query(value = """
-            select new com.curtaincall.backend.dto.PostListDTO(
+            select new com.curtaincall.backend.dto.InquiryListDTO(
                      p.id, p.title, p.content, p.category, p.authorUsername, p.imageUrls, count(c), p.regDate)
-            from Post p left join Comment c on c.post = p
+            from Inquiry p left join InquiryAnswer c on c.inquiry = p
             where p.title like %:keyword% or p.content like %:keyword%
             group by p.id, p.title, p.content, p.category, p.authorUsername, p.imageUrls, p.regDate
             """,
             countQuery = """
-            select count(p) from Post p
+            select count(p) from Inquiry p
             where p.title like %:keyword% or p.content like %:keyword%
             """)
-    Page<PostListDTO> searchList(@Param("keyword") String keyword, Pageable pageable);
+    Page<InquiryListDTO> searchList(@Param("keyword") String keyword, Pageable pageable);
 }

@@ -9,34 +9,18 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class PostDTO {
+public class InquiryAnswerDTO {
+
     private Long id;
 
     @NotEmpty
-    private String category;
-
-    @NotEmpty
-    private String authorUsername;
-
-    private String imageUrls;
-
-    @NotEmpty
-    @Size(max = 200)
-    private String title;
-
-    @NotEmpty
-    @Size(max = 2000)
+    @Size(max = 500)
     private String content;
-
-    @Builder.Default
-    private List<CommentDTO> comments = new ArrayList<>();
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime regDate;

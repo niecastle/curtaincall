@@ -35,7 +35,7 @@ public class CustomRestAdvice {
         log.error(e.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("msg", "해당 데이터를 찾을 수 없습니다"));
-        // GET /api/posts/9999처럼 없는 글을 조회하면
+        // GET /api/inquiries/9999처럼 없는 글을 조회하면
         // read()의 orElseThrow()가 던짐 → 여기가 404로 바꿔줌
     }
 

@@ -145,7 +145,34 @@ export default function AdminTicketIssuePage() {
               <option value="phone">전화번호 뒤 4자리</option>
             </select>
             <input value={searchValue} onChange={(e) => setSearchValue(e.target.value)} placeholder={searchType === "name" ? "주문자명을 입력하세요" : "뒤 4자리를 입력하세요"} className="w-64 rounded-full border border-slate-300 px-4 py-2" />
-            <button onClick={() => { setApplied({ slug: "", date: "", time: "", searchType, searchValue, mode: "one" }); setSearched(true); }} className="ml-auto rounded-full bg-[#FF6B00] px-6 py-2 text-sm font-bold text-white">조회</button>
+            <button
+              onClick={() => {
+                if (searchValue.trim()) {
+                  setApplied({
+                    slug: "",
+                    date: "",
+                    time: "",
+                    searchType,
+                    searchValue: searchValue.trim(),
+                    mode: "one",
+                  });
+                } else {
+                  setApplied({
+                    slug,
+                    date,
+                    time,
+                    searchType,
+                    searchValue: "",
+                    mode: "all",
+                  });
+                }
+                setSearched(true);
+                setSelected([]);
+              }}
+              className="ml-auto rounded-full bg-[#FF6B00] px-6 py-2 text-sm font-bold text-white"
+            >
+              조회
+            </button>
           </div>
         </div>
       </div>

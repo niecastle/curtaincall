@@ -1,9 +1,9 @@
 package com.curtaincall.backend.config;
-/* 처음 실행할 때 샘플 글 3개 */
-import com.curtaincall.backend.domain.Comment;
-import com.curtaincall.backend.domain.Post;
-import com.curtaincall.backend.repository.CommentRepository;
-import com.curtaincall.backend.repository.PostRepository;
+
+import com.curtaincall.backend.domain.Inquiry;
+import com.curtaincall.backend.domain.InquiryAnswer;
+import com.curtaincall.backend.repository.InquiryAnswerRepository;
+import com.curtaincall.backend.repository.InquiryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -11,33 +11,49 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-    // 테이블이 비어 있을 때만 샘플 글 3건을 넣습니다
 @Component
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "curtaincall.init-sample", havingValue = "true")
 public class SampleDataInitializer implements CommandLineRunner {
 
-    private final PostRepository postRepository;
-    private final CommentRepository commentRepository;
+    private final InquiryRepository inquiryRepository;
+    private final InquiryAnswerRepository answerRepository;
 
-    // 여러 번 실행해도 쌓이지 않음
     @Override
     public void run(String... args) {
-
-        if (postRepository.count() > 0) {
+        if (inquiryRepository.count() > 0) {
             return;
         }
 
-        Post p1 = postRepository.save(Post.builder().title("리액트란 무엇인가요?")
-                .content("리액트는 사용자 인터페이스를 만들기 위한 자바스크립트 라이브러리입니다.").build());
-        Post p2 = postRepository.save(Post.builder().title("Next.js를 쓰는 이유")
-                .content("라우팅과 서버 렌더링이 함께 갖춰져 있어 생태계가 시작하기 편하기 때문입니다.").build());
-        postRepository.save(Post.builder().title("TypeScript를 붙이면 좋은 점")
-                .content("실행하기 전에 실수를 잡아 줍니다. props 타입 선언부터 시작해 보세요.").build());
+        Inquiry inquiry1 = inquiryRepository.save(Inquiry.builder()
+                .title("재관람 할인 적용 기준이 궁금합니다")
+                .content("같은 작품을 다시 예매할 때만 재관람 할인이 적용되나요?")
+                .category("예매 문의")
+                .authorUsername("user1")
+                .build());
 
-        commentRepository.saveAll(List.of(
-                Comment.builder().post(p1).content("좋은 글 감사합니다.").build(),
-                Comment.builder().post(p1).content("많은 도움이 되었어요.").build(),
-                Comment.builder().post(p2).content("저도 Next.js로 갈아탔습니다.").build()));
+        Inquiry inquiry2 = inquiryRepository.save(Inquiry.builder()
+                .title("휠체어석 예매는 어떻게 하나요?")
+                .content("휠체어석과 동반자 좌석은 전화로 예매해야 하나요?")
+                .category("좌석 문의")
+                .authorUsername("user2")
+                .build());
+
+        inquiryRepository.save(Inquiry.builder()
+                .title("공연 시작 후 입장할 수 있나요?")
+                .content("공연 시작 시간보다 조금 늦을 것 같은데 중간 입장이 가능한가요?")
+                .category("공연 문의")
+                .authorUsername("user3")
+                .build());
+
+        answerRepository.saveAll(List.of(
+                InquiryAnswer.builder()
+                        .inquiry(inquiry1)
+                        .content("안녕하세요. 재관람 할인은 같은 작품을 다시 관람하실 때 적용됩니다. 공연 당일 이전 관람 티켓을 지참해 주세요.")
+                        .build(),
+                InquiryAnswer.builder()
+                        .inquiry(inquiry2)
+                        .content("안녕하세요. 휠체어석은 전화 또는 현장 예매로 안내해 드리고 있습니다.")
+                        .build()));
     }
 }
