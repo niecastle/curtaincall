@@ -1,0 +1,23 @@
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.env*
+frontend/.idea/
+frontend/next-env.d.ts
+frontend/*.tsbuildinfo
+
+# Backend
+backend/.gradle/
+backend/build/
+backend/.idea/
+backend/uploads/
+backend/src/main/resources/application.properties
+
+# RAG
+rag/__pycache__/
+rag/.env
+rag/.idea/
+
+# Common
+.DS_Store
+*.log

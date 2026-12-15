@@ -1,0 +1,7 @@
+@import "tailwindcss";
+ 
+/* 기본으로 들어 있던 다크 모드 설정을 지웠습니다 — 블로그는 흰 바탕을 씁니다 */
+body {
+  background: #ffffff;
+  color: #171717;
+}
